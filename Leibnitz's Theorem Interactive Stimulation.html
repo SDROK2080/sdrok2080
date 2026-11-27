@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Leibniz's Theorem: Interactive Examples</title>
+<style>
+  :root { --bg:#f7f4ee; --panel:#ffffff; --ink:#1d2630; --muted:#5d6b78; --line:#d9d3c4;
+    --amber:#b8770b; --teal:#13867a; --coral:#c4482f; color-scheme: light; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg:#0f1a24; --panel:#172634; --ink:#e9e4d6; --muted:#9aa7b3; --line:#2a3d4f;
+      --amber:#f2b441; --teal:#4fd1c0; --coral:#ef7f6a; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height:1.55; }
+  body { padding: 20px 16px 48px; max-width: 980px; margin: 0 auto; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.6rem, 4vw, 2.2rem); margin: 0 0 4px; }
+  h2 { font-family: Georgia, serif; font-size: 1.2rem; margin: 0 0 10px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 18px; }
+  .formula { font-family: Georgia, serif; text-align: center; padding: 12px 8px; background: var(--bg); border: 1px dashed var(--line); border-radius: 10px; overflow-x: auto; margin: 10px 0; }
+  .controls { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin-bottom: 14px; }
+  label { display: block; font-size: 0.9rem; color: var(--muted); margin-bottom: 6px; }
+  output { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; margin-left: 6px; }
+  select, button, input[type=number] { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+  select, input[type=number] { width: 100%; }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--amber); }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  input[type=range] { width: 100%; accent-color: var(--amber); }
+  canvas { width: 100%; height: auto; display: block; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.88rem; color: var(--muted); margin-top: 8px; }
+  .dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .live { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin: 16px 0; }
+  .card { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .card small { color: var(--muted); display: block; font-size: 0.8rem; }
+  .card strong { font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; }
+  tr.on td { color: var(--amber); }
+  .bar { height: 10px; border-radius: 4px; background: var(--teal); min-width: 2px; }
+  .bar.neg { background: var(--coral); }
+  .note { color: var(--muted); font-size: 0.9rem; margin: 8px 0 0; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
+  .ok { color: var(--teal); } .bad { color: var(--coral); }
+  .step-body { min-height: 120px; }
+  .step-body p { margin: 0 0 8px; }
+  .progress { color: var(--muted); font-size: 0.9rem; }
+  footer { color: var(--muted); font-size: 0.9rem; margin-top: 24px; }
+  @media (prefers-reduced-motion: reduce) { .bar { transition: none; } }
+</style>
+</head>
+<body>
+
+<h1>Leibniz's Theorem: Interactive Examples</h1>
+<p class="sub">Pick an example, move the sliders, and watch each term of the Leibniz sum change. Prepared by Mr. Bishnu Singh Rayamajhi, Math Lecturer and Department Head, Humanities and Social Sciences (KMC-HSSD)</p>
+
+<section>
+  <h2>The theorem</h2>
+  <div class="formula">(uv)<sup>(n)</sup> = Σ<sub>k=0</sub><sup>n</sup> C(n,k) · u<sup>(n−k)</sup> · v<sup>(k)</sup>, with C(n,k) = n!/(k!(n−k)!)</div>
+  <p class="note">For n = 1 this is the product rule. Notice that the derivative orders in each term add up to n.</p>
+</section>
+
+<section>
+  <h2>Simulation</h2>
+  <div class="controls">
+    <div>
+      <label for="ex">Example</label>
+      <select id="ex"></select>
+    </div>
+    <div>
+      <label for="n">Order n <output id="nOut"></output></label>
+      <input type="range" id="n" min="0" max="10" step="1">
+    </div>
+    <div>
+      <label for="x">Point x <output id="xOut"></output></label>
+      <input type="range" id="x" min="-3" max="3" step="0.01" value="1">
+    </div>
+  </div>
+  <div class="row">
+    <button id="play" aria-pressed="false">▶ Animate x</button>
+    <button id="reset">Reset example</button>
+    <span class="note">Animating moves the point back and forth along the x-axis.</span>
+  </div>
+
+  <canvas id="plot" width="900" height="380" role="img" aria-label="Graph of f and its nth derivative"></canvas>
+  <div class="legend">
+    <span><span class="dot" style="background:var(--amber)"></span>f(x) = u·v</span>
+    <span><span class="dot" style="background:var(--teal)"></span>f<sup>(n)</sup>(x) by Leibniz</span>
+  </div>
+
+  <div class="live">
+    <div class="card"><small>u(x)</small><strong id="uVal"></strong></div>
+    <div class="card"><small>v(x)</small><strong id="vVal"></strong></div>
+    <div class="card"><small>f(x) = u·v</small><strong id="fVal"></strong></div>
+    <div class="card"><small>f<sup>(n)</sup>(x) by Leibniz</small><strong id="gVal"></strong></div>
+    <div class="card"><small>Closed form check</small><strong id="chkVal"></strong></div>
+  </div>
+
+  <h2 style="margin-top:14px">Term-by-term breakdown</h2>
+  <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th>k</th><th>C(n,k)</th><th>u<sup>(n−k)</sup>(x)</th><th>v<sup>(k)</sup>(x)</th><th>Term</th><th style="width:30%">Size</th></tr></thead>
+      <tbody id="terms"></tbody>
+    </table>
+  </div>
+  <p class="note" id="termNote"></p>
+</section>
+
+<section>
+  <h2>Predict, then check</h2>
+  <p class="note">Work out f<sup>(n)</sup>(x) by hand for the current example, n, and x. Type your answer and check it.</p>
+  <div class="row">
+    <input type="number" id="guess" step="any" placeholder="Your value" style="max-width:220px">
+    <button id="check">Check</button>
+    <span id="verdict"></span>
+  </div>
+</section>
+
+<section>
+  <h2>Proof stepper</h2>
+  <div class="step-body" id="proofBody"></div>
+  <div class="row">
+    <button id="prev">← Back</button>
+    <button id="next">Next →</button>
+    <span class="progress" id="progress"></span>
+  </div>
+</section>
+
+<footer>Mr. Bishnu Singh Rayamajhi · Math Lecturer and Department Head, Humanities and Social Sciences (KMC-HSSD), Kapilvastu Multiple Campus, Taulihawa</footer>
+
+<script>
+  const E = Math.exp, PI = Math.PI;
+  const poly = (cs, m, x) => { // m-th derivative of polynomial with coefficients cs (highest first)
+    let c = cs.slice(); for (let i = 0; i < m; i++) c = c.slice(0, -1).map((a, j) => a * (c.length - 1 - j)); // unused fallback
+    return null;
+  };
+  const dpoly = [ (m,x)=>[x*x*x-2*x, 3*x*x-2, 6*x, 6][m] ?? 0 ];
+
+  const EX = [
+    { name: "1. u = x², v = eˣ", n: 2,
+      u: (m,x)=>[x*x, 2*x, 2][m] ?? 0, v: (m,x)=>E(x),
+      closed: (n,x)=>E(x)*(x*x + 2*n*x + n*(n-1)) },
+    { name: "2. u = x², v = eˣ (high order)", n: 10,
+      u: (m,x)=>[x*x, 2*x, 2][m] ?? 0, v: (m,x)=>E(x),
+      closed: (n,x)=>E(x)*(x*x + 2*n*x + n*(n-1)) },
+    { name: "3. u = x³ − 2x, v = eˣ", n: 4,
+      u: (m,x)=>[x**3-2*x, 3*x*x-2, 6*x, 6][m] ?? 0, v: (m,x)=>E(x) },
+    { name: "4. u = x, v = eˣ", n: 5,
+      u: (m,x)=>[x, 1][m] ?? 0, v: (m,x)=>E(x),
+      closed: (n,x)=>E(x)*(x+n) },
+    { name: "5. u = x⁴, v = e²ˣ", n: 4,
+      u: (m,x)=>[x**4, 4*x**3, 12*x*x, 24*x, 24][m] ?? 0, v: (m,x)=>2**m*E(2*x) },
+    { name: "6. u = eˣ, v = eˣ", n: 5,
+      u: (m,x)=>E(x), v: (m,x)=>E(x),
+      closed: (n,x)=>2**n*E(2*x) },
+    { name: "7. u = sin x, v = cos x", n: 2,
+      u: (m,x)=>Math.sin(x+m*PI/2), v: (m,x)=>Math.cos(x+m*PI/2),
+      closed: (n,x)=>2**(n-1)*Math.sin(2*x+n*PI/2) },
+    { name: "8. u = x², v = cos x", n: 2,
+      u: (m,x)=>[x*x, 2*x, 2][m] ?? 0, v: (m,x)=>Math.cos(x+m*PI/2) },
+    { name: "9. u = x³, v = sin x", n: 3,
+      u: (m,x)=>[x**3, 3*x*x, 6*x, 6][m] ?? 0, v: (m,x)=>Math.sin(x+m*PI/2) },
+    { name: "10. u = t², v = e⁻ᵗ (damped system)", n: 3,
+      u: (m,x)=>[x*x, 2*x, 2][m] ?? 0, v: (m,x)=>(m%2 ? -1 : 1)*E(-x) }
+  ];
+
+  const PROOF = [
+    "<p><strong>Base case, n = 1.</strong> (uv)′ = u′v + uv′. This is the product rule, and it matches the formula with C(1,0) = C(1,1) = 1.</p>",
+    "<p><strong>Hypothesis.</strong> Assume (uv)<sup>(n)</sup> = Σ<sub>k=0</sub><sup>n</sup> C(n,k) u<sup>(n−k)</sup> v<sup>(k)</sup> holds for some n ≥ 1.</p>",
+    "<p><strong>Differentiate.</strong> Apply the product rule to each term: (uv)<sup>(n+1)</sup> = Σ<sub>k=0</sub><sup>n</sup> C(n,k)[u<sup>(n−k+1)</sup>v<sup>(k)</sup> + u<sup>(n−k)</sup>v<sup>(k+1)</sup>]. Then shift the index in the second sum (j = k + 1).</p>",
+    "<p><strong>Combine.</strong> Both sums now have the form Σ coefficient · u<sup>(n+1−j)</sup> v<sup>(j)</sup>, so their coefficients add to C(n,j) + C(n,j−1) = C(n+1,j) by Pascal's identity. Therefore (uv)<sup>(n+1)</sup> = Σ<sub>j=0</sub><sup>n+1</sup> C(n+1,j) u<sup>(n+1−j)</sup> v<sup>(j)</sup>, which is the formula for n + 1. By induction the theorem holds for all n ≥ 1. ∎</p>"
+  ];
+
+  const $ = id => document.getElementById(id);
+  const exSel = $("ex"), nS = $("n"), xS = $("x"), cv = $("plot"), ctx = cv.getContext("2d");
+  let step = 0, playing = false, dir = 1, last = 0;
+
+  EX.forEach((e, i) => exSel.add(new Option(e.name, i)));
+
+  function binom(n, k) { let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return r; }
+
+  function leib(ex, n, x) {
+    const terms = []; let s = 0;
+    for (let k = 0; k <= n; k++) {
+      const c = binom(n, k), a = ex.u(n - k, x), b = ex.v(k, x), t = c * a * b;
+      terms.push({ k, c, a, b, t }); s += t;
+    }
+    return { s, terms };
+  }
+
+  function fmt(v) { if (!isFinite(v)) return "–"; return Math.abs(v) >= 1e4 ? v.toExponential(3) : v.toFixed(4); }
+
+  function cur() { return EX[+exSel.value]; }
+
+  function setDefaults() {
+    const e = cur();
+    nS.value = e.n;
+    $("nOut").textContent = nS.value;
+    $("verdict").textContent = "";
+    $("guess").value = "";
+    render();
+  }
+
+  function drawPlot() {
+    const ex = cur(), n = +nS.value, x0 = +xS.value;
+    const W = cv.width, H = cv.height, pad = 40, xMin = -3, xMax = 3, N = 300;
+    const css = getComputedStyle(document.documentElement);
+    const line = css.getPropertyValue("--line").trim(), muted = css.getPropertyValue("--muted").trim();
+    const amber = css.getPropertyValue("--amber").trim(), teal = css.getPropertyValue("--teal").trim(), ink = css.getPropertyValue("--ink").trim();
+    ctx.clearRect(0, 0, W, H);
+
+    const fs = [], gs = []; let yMax = 1;
+    for (let i = 0; i <= N; i++) {
+      const x = xMin + (xMax - xMin) * i / N;
+      const f = ex.u(0, x) * ex.v(0, x), g = leib(ex, n, x).s;
+      fs.push(f); gs.push(g);
+      if (isFinite(f)) yMax = Math.max(yMax, Math.abs(f));
+      if (isFinite(g)) yMax = Math.max(yMax, Math.abs(g));
+    }
+    yMax = Math.min(yMax * 1.1, 1e5);
+    const X = x => pad + (x - xMin) / (xMax - xMin) * (W - 2 * pad);
+    const Y = y => H / 2 - (Math.max(-yMax, Math.min(yMax, y)) / yMax) * (H / 2 - pad);
+
+    ctx.strokeStyle = line; ctx.lineWidth = 1;
+    for (let gx = -3; gx <= 3; gx++) { ctx.beginPath(); ctx.moveTo(X(gx), pad / 2); ctx.lineTo(X(gx), H - pad / 2); ctx.stroke(); }
+    ctx.beginPath(); ctx.moveTo(pad, H / 2); ctx.lineTo(W - pad, H / 2); ctx.stroke();
+    ctx.fillStyle = muted; ctx.font = "13px system-ui, sans-serif";
+    ctx.fillText("y range ±" + yMax.toPrecision(3), pad, 16);
+
+    function curve(arr, color) {
+      ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = 2.5;
+      arr.forEach((y, i) => { const x = xMin + (xMax - xMin) * i / N; if (!isFinite(y)) return; i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)); });
+      ctx.stroke();
+    }
+    curve(fs, amber); curve(gs, teal);
+
+    const yc = leib(ex, n, x0).s;
+    ctx.beginPath(); ctx.fillStyle = ink; ctx.arc(X(x0), Y(yc), 6, 0, 2 * PI); ctx.fill();
+  }
+
+  function updateNumbers() {
+    const ex = cur(), n = +nS.value, x = +xS.value;
+    $("nOut").textContent = n; $("xOut").textContent = x.toFixed(2);
+    const { s, terms } = leib(ex, n, x);
+    $("uVal").textContent = fmt(ex.u(0, x));
+    $("vVal").textContent = fmt(ex.v(0, x));
+    $("fVal").textContent = fmt(ex.u(0, x) * ex.v(0, x));
+    $("gVal").textContent = fmt(s);
+    if (ex.closed) {
+      const c = ex.closed(n, x), ok = Math.abs(c - s) < 1e-7 * Math.max(1, Math.abs(c));
+      $("chkVal").textContent = ok ? "✓ matches " + fmt(c) : "✗ " + fmt(c);
+      $("chkVal").className = ok ? "ok" : "bad";
+    } else { $("chkVal").textContent = "no closed form"; $("chkVal").className = ""; }
+
+    const maxAbs = Math.max(1e-9, ...terms.map(t => Math.abs(t.t)).filter(isFinite));
+    $("terms").innerHTML = terms.map(t => {
+      const zero = Math.abs(t.a) < 1e-12 || Math.abs(t.b) < 1e-12 || !isFinite(t.t);
+      const w = isFinite(t.t) ? (Math.abs(t.t) / maxAbs * 100).toFixed(1) : 0;
+      return `<tr class="${zero ? "" : "on"}"><td>${t.k}</td><td>${t.c}</td><td>${fmt(t.a)}</td><td>${fmt(t.b)}</td><td>${fmt(t.t)}</td>
+        <td><div class="bar ${t.t < 0 ? "neg" : ""}" style="width:${w}%"></div></td></tr>`;
+    }).join("");
+    const alive = terms.filter(t => Math.abs(t.a * t.b) > 1e-12).length;
+    $("termNote").textContent = `${alive} of ${terms.length} terms are nonzero at this x (highlighted). The total is the sum of the Term column.`;
+  }
+
+  function render() { updateNumbers(); drawPlot(); }
+
+  function renderProof() {
+    $("proofBody").innerHTML = PROOF[step];
+    $("progress").textContent = `Step ${step + 1} of ${PROOF.length}`;
+    $("prev").disabled = step === 0; $("next").disabled = step === PROOF.length - 1;
+  }
+
+  function tick(t) {
+    if (!playing) { last = 0; return; }
+    const dt = last ? (t - last) / 1000 : 0; last = t;
+    let x = +xS.value + dir * 1.2 * dt;
+    if (x >= 3) { x = 3; dir = -1; } if (x <= -3) { x = -3; dir = 1; }
+    xS.value = x.toFixed(2); render(); requestAnimationFrame(tick);
+  }
+
+  exSel.addEventListener("change", setDefaults);
+  nS.addEventListener("input", render);
+  xS.addEventListener("input", render);
+  $("reset").addEventListener("click", setDefaults);
+  $("play").addEventListener("click", () => {
+    playing = !playing;
+    $("play").textContent = playing ? "❚❚ Pause" : "▶ Animate x";
+    $("play").setAttribute("aria-pressed", String(playing));
+    if (playing) requestAnimationFrame(tick);
+  });
+  $("check").addEventListener("click", () => {
+    const g = parseFloat($("guess").value), { s } = leib(cur(), +nS.value, +xS.value);
+    if (isNaN(g)) { $("verdict").textContent = "Enter a number first."; $("verdict").className = "bad"; return; }
+    const ok = Math.abs(g - s) <= 1e-3 * Math.max(1, Math.abs(s));
+    $("verdict").textContent = ok ? `Correct: ${fmt(s)}` : `Not quite. The Leibniz value is ${fmt(s)}. Check each term.`;
+    $("verdict").className = ok ? "ok" : "bad";
+  });
+  $("prev").addEventListener("click", () => { if (step > 0) { step--; renderProof(); } });
+  $("next").addEventListener("click", () => { if (step < PROOF.length - 1) { step++; renderProof(); } });
+  window.addEventListener("resize", drawPlot);
+
+  setDefaults();
+  renderProof();
+</script>
+</body>
+</html>
